@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>비상장주식 보충적평가액 계산기 — 상증법 보충적 평가방법 (2026 개정 반영)</title>
+<meta name="description" content="비상장주식의 1주당 평가액을 상증법 보충적 평가방법으로 계산합니다. 순손익가치·순자산가치 가중평균, 순자산가치 하한, 최대주주 할증까지 어느 단계에서 값이 결정됐는지 보여줍니다. 2026.2.27. 개정(부동산·주식 80% 법인) 반영.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="비상장주식 보충적평가액 계산기 — 우리 회사 주식은 1주에 얼마일까">
+<meta property="og:description" content="재무제표 숫자만 넣으면 1주당 평가액이 나옵니다. 어느 단계에서 값이 결정됐는지, 무엇을 더 검토해야 하는지까지 표시합니다.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="비상장주식 보충적평가액 계산기">
+<meta name="twitter:description" content="재무제표 숫자만 넣으면 1주당 평가액이 나옵니다. 2026.2.27. 개정 반영.">
+<style>
+:root{
+  --ink:#17202E; --ink-soft:#3D4759; --paper:#FBFAF7; --panel:#FFFFFF;
+  --rule:#DAD5CA; --rule-soft:#EDEAE2;
+  --seal:#A8342A; --seal-tint:#FBEDEB;
+  --flag:#8A6712; --flag-tint:#FCF4DE;
+  --new:#1B5E8A; --new-tint:#E8F1F7;
+  --stop:#8E2B22; --stop-tint:#FAEAE8;
+  --muted:#6E7686; --ok:#1F6B4A;
+  --sans:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,BlinkMacSystemFont,system-ui,'Noto Sans KR',sans-serif;
+  --mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'D2Coding','Nanum Gothic Coding',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased}
+
+.masthead{border-bottom:1px solid var(--rule);background:var(--panel)}
+.masthead-inner{max-width:1260px;margin:0 auto;padding:22px 24px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.brand .law{margin-top:5px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.headctl{display:flex;gap:14px;flex-wrap:wrap}
+.headctl>div{display:flex;flex-direction:column;gap:5px}
+.headctl label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.headctl input,.headctl select{font-family:var(--mono);font-size:12.5px;padding:7px 10px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink)}
+
+.wrap{max-width:1260px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,455px);gap:36px;align-items:start}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+.block{margin-bottom:30px}
+.block-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:16px;border-bottom:1.5px solid var(--ink)}
+.block-head h2{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.block-head .hint{font-size:12px;color:var(--muted);font-weight:400}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
+.field .req{color:var(--seal);margin-left:3px}
+.field .sub{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.field input[type=text]{width:100%;font-family:var(--mono);font-size:14px;text-align:right;padding:9px 11px;border:1px solid var(--rule);border-radius:3px;background:var(--panel);color:var(--ink)}
+.field input.missing,.yearrow input.missing{border-color:var(--stop);background:var(--stop-tint)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--seal);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+
+.yearhead,.yearrow{display:grid;grid-template-columns:74px 1fr 1fr 54px;gap:8px}
+.yearhead{margin-bottom:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+.yearhead span:nth-child(2),.yearhead span:nth-child(3){text-align:right}
+.yearhead span:nth-child(4){text-align:center}
+.yearrow{align-items:center;margin-bottom:9px}
+.yearrow .ylabel{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.3}
+.yearrow .ylabel b{display:block;color:var(--ink);font-size:12px;font-weight:600}
+.yearrow input{width:100%;font-family:var(--mono);font-size:13px;text-align:right;padding:8px 9px;border:1px solid var(--rule);border-radius:3px;background:var(--panel);color:var(--ink)}
+.yearrow .wgt{font-family:var(--mono);font-size:11px;color:var(--seal);text-align:center;border:1px dashed var(--rule);border-radius:3px;padding:7px 0;background:var(--seal-tint)}
+.yearrow .ps{grid-column:1/-1;font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right;margin-top:-4px}
+@media(max-width:520px){.yearhead,.yearrow{grid-template-columns:56px 1fr 1fr 42px;gap:5px}}
+
+.toggle{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border:1px solid var(--rule-soft);border-radius:4px;background:var(--panel);margin-bottom:8px;cursor:pointer}
+.toggle:hover{border-color:var(--rule)}
+.toggle input{margin-top:3px;accent-color:var(--seal);width:15px;height:15px;flex-shrink:0}
+.toggle .tt{font-size:13px;font-weight:600;line-height:1.4;display:block}
+.toggle .td{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45;display:block}
+.toggle.on{border-color:var(--seal);background:var(--seal-tint)}
+.toggle .ref{display:inline-block;font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-left:5px;font-weight:400}
+
+select{width:100%;font-family:var(--sans);font-size:13.5px;padding:9px 11px;border:1px solid var(--rule);border-radius:3px;background:var(--panel);color:var(--ink)}
+
+.subblock{border:1px solid var(--rule-soft);border-radius:4px;padding:14px;margin-bottom:14px;background:var(--panel)}
+.subblock .sh{font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.subblock .sh .ref{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:400}
+.calcline{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:12px;padding:5px 0;border-bottom:1px dotted var(--rule-soft)}
+.calcline.total{border-bottom:none;font-weight:700;color:var(--seal);padding-top:8px}
+.calcline span:first-child{color:var(--muted);font-family:var(--sans);font-size:11.5px}
+
+.ladder-wrap{position:sticky;top:20px}
+@media(max-width:1020px){.ladder-wrap{position:static}}
+.ladder{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:20px 20px 8px}
+.ladder-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--rule-soft);display:flex;justify-content:space-between;gap:8px}
+.ladder-title .mode{color:var(--seal);letter-spacing:.02em;text-transform:none;font-size:10.5px;text-align:right}
+
+.step{position:relative;padding:13px 0 13px 26px;border-bottom:1px solid var(--rule-soft)}
+.step:last-of-type{border-bottom:none}
+.step::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--rule-soft)}
+.step:first-of-type::before{top:14px}
+.step::after{content:'';position:absolute;left:2.5px;top:18px;width:9px;height:9px;border-radius:50%;background:var(--panel);border:2px solid var(--rule)}
+.step.live::before{background:var(--seal)}
+.step.live::after{background:var(--seal);border-color:var(--seal)}
+.step.dropped{opacity:.4}
+.step-label{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.step-label .tag{font-family:var(--mono);font-size:9px;letter-spacing:.06em;padding:2px 5px;border-radius:2px;background:var(--muted);color:#fff}
+.step-val{font-family:var(--mono);font-size:19px;font-weight:500;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+.step.dropped .step-val{text-decoration:line-through;text-decoration-color:var(--seal);text-decoration-thickness:1.5px}
+.step-note{font-size:11px;color:var(--muted);margin-top:3px;font-family:var(--mono);line-height:1.45}
+
+.final{margin-top:4px;padding:18px 20px;background:var(--ink);color:var(--paper);border-radius:0 0 3px 3px;margin-left:-20px;margin-right:-20px}
+.final.blocked{background:var(--stop)}
+.final .fl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.62}
+.final .fv{font-family:var(--mono);font-size:33px;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:5px;font-variant-numeric:tabular-nums}
+.final .fv.small{font-size:20px;letter-spacing:-.01em}
+.final .fs{font-size:12px;opacity:.75;margin-top:7px;font-family:var(--mono);line-height:1.5}
+.final .fw{font-size:11.5px;opacity:.72;margin-top:9px;padding-top:9px;border-top:1px solid rgba(251,250,247,.22);line-height:1.5}
+
+.flags{margin-top:22px}
+.flags-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.flags-head .count{font-family:var(--mono);background:var(--flag);color:#fff;padding:2px 7px;border-radius:9px;font-size:10px;letter-spacing:0}
+.flag{border-left:3px solid var(--flag);background:var(--flag-tint);padding:11px 13px;border-radius:0 3px 3px 0;margin-bottom:8px}
+.flag .fh{font-size:12.5px;font-weight:700;line-height:1.4}
+.flag .fb{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.5}
+.flag .fr{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:5px}
+.flag.info{border-left-color:var(--new);background:var(--new-tint)}
+.flag.info .fh{color:var(--new)}
+.flag.stop{border-left-color:var(--stop);background:var(--stop-tint)}
+.flag.stop .fh{color:var(--stop)}
+
+.actions{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap;align-items:center}
+button{font-family:var(--sans);font-size:12.5px;font-weight:600;padding:9px 15px;border:1px solid var(--rule);border-radius:3px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.primary:hover{background:var(--ink-soft)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.saveopt{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-left:auto}
+.saveopt input{accent-color:var(--seal)}
+
+.disclaimer{max-width:1260px;margin:0 auto;padding:0 24px 60px;font-size:11.5px;color:var(--muted);line-height:1.7}
+.disclaimer strong{color:var(--ink-soft)}
+.disclaimer hr{border:none;border-top:1px solid var(--rule);margin:0 0 18px}
+
+.byline{max-width:1260px;margin:0 auto;padding:18px 24px 60px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);}
+.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--rule)}
+.byline a.ask{color:var(--seal);border-bottom-color:var(--seal)}
+.byline a:hover{border-bottom-width:2px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(14px);background:var(--ink);color:var(--paper);font-size:13px;padding:10px 18px;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:#fff}.actions{display:none}.wrap{grid-template-columns:1fr 1fr;gap:20px;padding:12px}.ladder-wrap{position:static}.toggle,.subblock{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <h1>비상장주식 보충적평가액 계산기</h1>
+      <div class="law">상증법 §63①1나 · 상증령 §54–§56, §59 · 원 단위 미만 절사 적용</div>
+    </div>
+    <div class="headctl">
+      <div>
+        <label for="basedate">평가기준일</label>
+        <input type="date" id="basedate">
+      </div>
+      <div>
+        <label for="ruleset">적용규정</label>
+        <select id="ruleset" style="font-family:var(--sans);font-size:12.5px" title="평가기준일에 따라 자동 설정됩니다 (기획재정부 재산세제과-955, 2021.11.2.)">
+          <option value="current">현행 — 평가기준일 26.2.27. 이후</option>
+          <option value="legacy">종전 — 평가기준일 26.2.26. 이전</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div>
+
+    <section class="block">
+      <div class="block-head"><h2>발행주식총수</h2><span class="hint">평가기준일 현재</span></div>
+      <div class="field">
+        <label for="shares">발행주식총수<span class="req">*</span>
+          <span class="sub">소각·감자 목적으로 취득한 자기주식은 제외합니다. 상환우선주·전환우선주는 포함합니다.</span>
+        </label>
+        <input type="text" id="shares" inputmode="numeric" placeholder="필수 입력">
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>순자산가액</h2><span class="hint">상증령 §55</span></div>
+      <div class="grid2">
+        <div class="field"><label for="assets">자산총액 (상증법상 평가액)<span class="req">*</span></label>
+          <input type="text" id="assets" inputmode="numeric" placeholder="필수 입력"></div>
+        <div class="field"><label for="liabs">부채총액<span class="req">*</span></label>
+          <input type="text" id="liabs" inputmode="numeric" placeholder="필수 입력"></div>
+      </div>
+      <div class="field">
+        <label for="gwmode">영업권 처리</label>
+        <select id="gwmode">
+          <option value="auto">자동계산 — 초과이익 × 연금현가계수 3.7908</option>
+          <option value="manual">직접 입력</option>
+          <option value="none">합산하지 않음</option>
+        </select>
+      </div>
+      <div class="field" id="gw-manual-field">
+        <label for="goodwill">영업권 평가액</label>
+        <input type="text" id="goodwill" inputmode="numeric" placeholder="0">
+      </div>
+      <div class="subblock" id="gw-auto-box">
+        <div class="sh"><span>영업권 자동계산</span><span class="ref">상증령 §59②</span></div>
+        <div class="field" style="margin-bottom:10px">
+          <label for="equity">자기자본 (세무상)
+            <span class="sub">비우면 자산총액 − 부채총액으로 계산합니다.</span>
+          </label>
+          <input type="text" id="equity" inputmode="numeric" placeholder="자산 − 부채">
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label for="ipright">매입 무체재산권 잔액
+            <span class="sub">성질상 영업권에 포함되어 평가되는 매입 무체재산권의 취득가액 − 감가상각비. 환산액보다 크면 이 금액을 영업권으로 합니다.</span>
+          </label>
+          <input type="text" id="ipright" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="calcline"><span>최근 3년 순손익액 가중평균 × 50%</span><b id="gw-a">—</b></div>
+        <div class="calcline"><span>정상이익 (자기자본 × 10%)</span><b id="gw-b">—</b></div>
+        <div class="calcline"><span>초과이익</span><b id="gw-c">—</b></div>
+        <div class="calcline"><span>환산액 (× 3.7908)</span><b id="gw-d">—</b></div>
+        <div class="calcline total"><span>영업권 평가액 — MAX(환산액, 매입 무체재산권)</span><b id="gw-e">—</b></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>최근 3개 사업연도 순손익액</h2><span class="hint">상증령 §56</span></div>
+      <div class="yearhead"><span>사업연도</span><span>순손익액</span><span>발행주식수</span><span>가중치</span></div>
+      <div class="yearrow"><span class="ylabel"><b>직전</b>1년 전</span>
+        <input type="text" class="inc" data-y="1" inputmode="numeric" placeholder="필수">
+        <input type="text" class="shr" data-y="1" inputmode="numeric" placeholder="주식수">
+        <span class="wgt">× 3</span>
+        <span class="ps" id="ps1"></span></div>
+      <div class="yearrow"><span class="ylabel"><b>2년 전</b></span>
+        <input type="text" class="inc" data-y="2" inputmode="numeric" placeholder="필수">
+        <input type="text" class="shr" data-y="2" inputmode="numeric" placeholder="주식수">
+        <span class="wgt">× 2</span>
+        <span class="ps" id="ps2"></span></div>
+      <div class="yearrow"><span class="ylabel"><b>3년 전</b></span>
+        <input type="text" class="inc" data-y="3" inputmode="numeric" placeholder="필수">
+        <input type="text" class="shr" data-y="3" inputmode="numeric" placeholder="주식수">
+        <span class="wgt">× 1</span>
+        <span class="ps" id="ps3"></span></div>
+
+      <div class="subblock" style="margin-top:14px">
+        <div class="sh"><span>유상증자·유상감자 조정액</span><span class="ref">상증령 §56⑤</span></div>
+        <div class="grid2">
+          <div class="field" style="margin-bottom:8px"><label for="ci-price">유상증자 1주당 납입액</label>
+            <input type="text" id="ci-price" inputmode="numeric" placeholder="0"></div>
+          <div class="field" style="margin-bottom:8px"><label for="ci-qty">유상증자 주식수</label>
+            <input type="text" id="ci-qty" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="grid2">
+          <div class="field" style="margin-bottom:8px"><label for="cd-price">유상감자 1주당 지급액</label>
+            <input type="text" id="cd-price" inputmode="numeric" placeholder="0"></div>
+          <div class="field" style="margin-bottom:8px"><label for="cd-qty">유상감자 주식수</label>
+            <input type="text" id="cd-qty" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="calcline"><span>순손익액에 가산 (증자 × 10%)</span><b id="adj-plus">—</b></div>
+        <div class="calcline"><span>순손익액에서 차감 (감자 × 10%)</span><b id="adj-minus">—</b></div>
+        <div class="calcline total"><span>연간 순조정액</span><b id="adj-net">—</b></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5">
+          위 금액을 증자·감자한 사업연도와 그 이전 사업연도의 순손익액에 직접 반영해 입력하십시오.
+          증자·감자한 사업연도는 개시일부터 실행일까지 월할로 계산하며 1개월 미만은 1개월로 봅니다.
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label for="rate">순손익가치 환원율<span class="req">*</span>
+          <span class="sub">상증칙 §17. 현행 연 10%.</span>
+        </label>
+        <input type="text" id="rate" inputmode="decimal" value="10">
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>평가방법 판정</h2><span class="hint">상증령 §54</span></div>
+
+      <div class="field">
+        <label for="realestate">자산총액 중 부동산등 보유비율
+          <span class="sub">소득세법 §94①4다목 1)·2). 50% 이상이면 부동산과다보유법인으로 가중치가 2:3이 됩니다. 80% 판정 시 자산총액·부동산등 가액은 소득세법령상 장부가액 기준(기재부 조세법령운용과-1086)이며, 토지·건물은 장부가액과 기준시가 중 큰 금액입니다.</span>
+        </label>
+        <select id="realestate">
+          <option value="under50">50% 미만 — 일반법인 (순손익 3 : 순자산 2)</option>
+          <option value="50to80">50% 이상 80% 미만 — 부동산과다보유법인 (2 : 3)</option>
+          <option value="over80">80% 이상 — 부동산과다보유법인 (2 : 3) + §54④3호</option>
+        </select>
+      </div>
+
+      <label class="toggle" id="tg-stk-w">
+        <input type="checkbox" id="stock80">
+        <span><span class="tt">자산총액 중 주식등의 가액이 80% 이상<span class="ref">상증령 §54④5호</span></span>
+        <span class="td">종전부터 있던 규정입니다. 제3호와 달리 자산총액·주식등 가액을 모두 상증법 §60~§66에 따라 평가합니다(기재부 재산세제과-943).</span></span>
+      </label>
+
+      <div style="font-size:11.5px;color:var(--muted);margin:16px 0 9px;font-weight:600">순자산가치 100%로만 평가하는 사유</div>
+
+      <label class="toggle" id="tg-liq-w">
+        <input type="checkbox" id="liquidating">
+        <span><span class="tt">청산절차 진행 중이거나 사업 계속이 곤란한 법인<span class="ref">§54④1호</span></span>
+        <span class="td">신고기한 이내에 청산절차가 진행 중이거나 사업자의 사망 등으로 사업 계속이 곤란한 경우입니다. 이것만으로는 할증배제 사유가 되지 않습니다.</span></span>
+      </label>
+
+      <label class="toggle" id="tg-new-w">
+        <input type="checkbox" id="newco">
+        <span><span class="tt">사업개시 전 · 사업개시 후 3년 미만 · 휴업 · 폐업 중인 법인<span class="ref">§54④2호</span></span>
+        <span class="td">적격분할·적격물적분할 신설법인은 분할 전 동일 사업부문의 사업개시일부터 기산합니다.</span></span>
+      </label>
+
+      <label class="toggle" id="tg-lim-w">
+        <input type="checkbox" id="limited">
+        <span><span class="tt">잔여 존속기한이 3년 이내인 법인<span class="ref">§54④6호</span></span>
+        <span class="td">설립 시 정관에 존속기한이 확정되어 있는 경우입니다.</span></span>
+      </label>
+
+      <label class="toggle" id="tg-cvt-w">
+        <input type="checkbox" id="converted">
+        <span><span class="tt">법인전환 특례 — 영업권을 합산하는 경우<span class="ref">§55③2호 단서</span></span>
+        <span class="td">무체재산권 현물출자 또는 조특령 §29②에 따른 사업 양수도로 법인전환하고, 개인사업자 기간을 합해 3년 이상인 경우</span></span>
+      </label>
+
+      <div style="font-size:11.5px;color:var(--muted);margin:16px 0 9px;font-weight:600">최대주주 할증평가</div>
+
+      <label class="toggle" id="tg-max-w">
+        <input type="checkbox" id="maxholder">
+        <span><span class="tt">최대주주등이 보유한 주식<span class="ref">법 §63③</span></span>
+        <span class="td">지분율은 평가기준일 현재 보유주식에 소급 1년 이내 양도·증여분을 합산해 판정합니다.</span></span>
+      </label>
+
+      <label class="toggle" id="tg-sme-w">
+        <input type="checkbox" id="sme">
+        <span><span class="tt">중소기업 또는 중견기업<span class="ref">§53⑥⑦</span></span>
+        <span class="td">중소기업기본법 §2의 중소기업(조특령 §2가 아님), 또는 직전 3개 사업연도 평균매출액 5천억원 미만인 중견기업</span></span>
+      </label>
+
+      <label class="toggle" id="tg-liqc-w">
+        <input type="checkbox" id="liqconfirmed">
+        <span><span class="tt">신고기한 이내에 청산이 확정된 경우<span class="ref">§53⑧6호</span></span>
+        <span class="td">청산절차 진행 중인 것과는 다릅니다. 청산이 확정되어야 할증배제 사유가 됩니다.</span></span>
+      </label>
+
+      <label class="toggle" id="tg-exc-w">
+        <input type="checkbox" id="premexcl">
+        <span><span class="tt">그 밖의 할증배제 사유에 해당<span class="ref">§53⑧</span></span>
+        <span class="td">전부매각, 합병·증자·감자·현물출자·전환사채 이익 계산, 다른 법인 주식 평가, 3년 내 사업개시 후 영업이익 계속 0 이하, 상속·증여로 최대주주에서 이탈, 명의신탁 증여의제</span></span>
+      </label>
+    </section>
+
+  </div>
+
+  <!-- LADDER -->
+  <div class="ladder-wrap">
+    <div class="ladder">
+      <div class="ladder-title"><span>산출 경로</span><span class="mode" id="mode-label">—</span></div>
+
+      <div class="step" id="s-income">
+        <div class="step-label">1주당 순손익가치</div>
+        <div class="step-val" id="v-income">—</div>
+        <div class="step-note" id="n-income">가중평균 순손익액 ÷ 환원율</div>
+      </div>
+
+      <div class="step" id="s-gw">
+        <div class="step-label">영업권 평가액</div>
+        <div class="step-val" id="v-gw">—</div>
+        <div class="step-note" id="n-gw">순자산가액에 가산</div>
+      </div>
+
+      <div class="step" id="s-asset">
+        <div class="step-label">1주당 순자산가치</div>
+        <div class="step-val" id="v-asset">—</div>
+        <div class="step-note" id="n-asset">순자산가액 ÷ 발행주식총수</div>
+      </div>
+
+      <div class="step" id="s-blend">
+        <div class="step-label">가중평균 <span class="tag" id="t-ratio">3 : 2</span></div>
+        <div class="step-val" id="v-blend">—</div>
+        <div class="step-note" id="n-blend">순손익가치 · 순자산가치 가중평균</div>
+      </div>
+
+      <div class="step" id="s-floor">
+        <div class="step-label" id="l-floor">순자산가치 80% 하한</div>
+        <div class="step-val" id="v-floor">—</div>
+        <div class="step-note" id="n-floor">가중평균이 하한에 미달하면 하한을 채택</div>
+      </div>
+
+      <div class="step" id="s-premium">
+        <div class="step-label">최대주주 할증</div>
+        <div class="step-val" id="v-premium">—</div>
+        <div class="step-note" id="n-premium">해당 시 20% 가산</div>
+      </div>
+
+      <div class="final" id="finalbox">
+        <div class="fl" id="v-fl">1주당 평가액</div>
+        <div class="fv" id="v-final">—</div>
+        <div class="fs" id="v-total">총 평가액 —</div>
+        <div class="fw" id="v-band">심의 신청 평가액 허용범위 —</div>
+      </div>
+    </div>
+
+    <div class="flags">
+      <div class="flags-head"><span>검토 필요 항목</span><span class="count" id="flagcount">0</span></div>
+      <div id="flaglist"></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="btn-copy">결과 복사</button>
+      <button id="btn-print">인쇄 · PDF</button>
+      <button id="btn-reset">초기화</button>
+      <label class="saveopt"><input type="checkbox" id="allowsave"> 이 브라우저에 입력값 저장</label>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  <hr>
+  <strong>이 계산기가 하지 않는 일.</strong> 여기서 나오는 값은 입력한 숫자를 법정 산식에 대입한 결과입니다.
+  자산·부채의 상증법상 평가(개별자산 평가, 유보액 가산, 선급비용·개발비·이연법인세차 제외, 법인세·배당·상여·퇴직급여추계액 부채 가산),
+  각 사업연도 순손익액의 가산·차감 항목 조정, 추정이익 적용 여부, 최대주주·특수관계인 판정,
+  부동산등 및 주식등 보유비율의 산정은 모두 계산기 밖의 판단입니다.
+  <br><br>
+  <strong>계산 방식.</strong> 1주당 순손익액, 그 가중평균액, 순손익가치, 순자산가치, 가중평균액, 하한액, 최종 1주당 평가액의 각 단계에서 원 단위 미만 금액을 절사합니다.
+  적용규정은 평가기준일(상속개시일 또는 증여일) 기준으로 선택합니다. 개정 부칙 문언은 "이 영 시행 이후 평가하는 경우부터 적용"이지만,
+  기획재정부는 동일 조항·동일 부칙 문구에 대해 평가행위 시점이 아니라 평가기준일이 도래하는 경우를 뜻한다고 회신한 바 있습니다(재산세제과-955, 2021.11.2.).
+  <br><br>
+  <strong>기준.</strong> 한국공인회계사회 「2026 비상장주식 평가 세무 가이드」 및 현행 상증령. 입력값은 이 브라우저 밖으로 전송되지 않으며, 저장은 기본적으로 꺼져 있습니다.
+</div>
+
+<div class="byline">
+  만든 사람: 상인 같은 회계사 ·
+  <a href="https://blog.naver.com/greatsh23" target="_blank" rel="noopener">블로그에서 더 보기</a>
+  · 80% 판정이나 순자산가액 조정이 걸리는 건이라면?
+  <a class="ask" href="https://open.kakao.com/o/sZx4lsDi" target="_blank" rel="noopener">회계사에게 1:1로 물어보기</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var ANNUITY = 3.7908;
+
+  /* 원 단위 미만 절사 — 가이드 각주5 (예: 350.33 → 350) */
+  function T(n){ return isFinite(n) ? Math.trunc(n) : NaN; }
+
+  function isBlank(s){ return String(s===null||s===undefined?'':s).replace(/[,\s]/g,'') === ''; }
+  function parseNum(s){
+    var v = String(s===null||s===undefined?'':s).replace(/[,\s]/g,'');
+    if(v==='' || v==='-') return NaN;
+    var n = Number(v);
+    return isFinite(n) ? n : NaN;
+  }
+  function num(s, dflt){ var n = parseNum(s); return isFinite(n) ? n : (dflt===undefined ? 0 : dflt); }
+  function comma(n){
+    if(!isFinite(n)) return '—';
+    var neg = n < 0, a = Math.abs(Math.trunc(n));
+    return (neg?'−':'') + a.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function won(n){ return isFinite(n) ? comma(n) + '원' : '—'; }
+
+  function attachFormat(el){
+    el.addEventListener('input', function(){
+      var raw = el.value.replace(/[^\d-]/g,'');
+      if(raw==='' || raw==='-'){ el.value = raw; compute(); return; }
+      var neg = raw.charAt(0)==='-', digits = raw.replace(/-/g,'');
+      el.value = (neg?'-':'') + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      compute();
+    });
+  }
+
+  function readInputs(){
+    var incRaw = {}, shrRaw = {};
+    document.querySelectorAll('.inc').forEach(function(el){ incRaw[el.dataset.y] = el.value; });
+    document.querySelectorAll('.shr').forEach(function(el){ shrRaw[el.dataset.y] = el.value; });
+    return {
+      sharesRaw:$('shares').value, assetsRaw:$('assets').value, liabsRaw:$('liabs').value, rateRaw:$('rate').value,
+      incRaw:incRaw, shrRaw:shrRaw,
+      shares:num($('shares').value), assets:num($('assets').value), liabs:num($('liabs').value),
+      rate:num($('rate').value),
+      gwmode:$('gwmode').value, goodwill:num($('goodwill').value),
+      equityRaw:$('equity').value, equity:num($('equity').value), ipright:num($('ipright').value),
+      ciPrice:num($('ci-price').value), ciQty:num($('ci-qty').value),
+      cdPrice:num($('cd-price').value), cdQty:num($('cd-qty').value),
+      ruleset:$('ruleset').value, re:$('realestate').value, stock80:$('stock80').checked,
+      liquidating:$('liquidating').checked, newco:$('newco').checked, limited:$('limited').checked,
+      converted:$('converted').checked, maxholder:$('maxholder').checked, sme:$('sme').checked,
+      liqconfirmed:$('liqconfirmed').checked, premexcl:$('premexcl').checked
+    };
+  }
+
+  function calc(d){
+    var r = {}, y;
+
+    /* mode flags first — they decide what is required */
+    r.navAbsolute = d.liquidating || d.newco || d.limited
+      || (d.ruleset === 'legacy' && (d.re === 'over80' || d.stock80));
+    r.navFloor100 = !r.navAbsolute && d.ruleset === 'current' && (d.re === 'over80' || d.stock80);
+    r.gwExcluded = d.liquidating || d.re === 'over80' || (d.newco && !d.converted) ;
+    r.needIncome = !r.navAbsolute || (d.gwmode === 'auto' && !r.gwExcluded);
+
+    /* ---- required-input validation ---- */
+    var miss = [], missIds = [];
+    if(isBlank(d.sharesRaw) || !(d.shares > 0)){ miss.push('발행주식총수'); missIds.push('shares'); }
+    if(isBlank(d.assetsRaw)){ miss.push('자산총액'); missIds.push('assets'); }
+    if(isBlank(d.liabsRaw)){ miss.push('부채총액'); missIds.push('liabs'); }
+    if(!(d.rate > 0)){ miss.push('환원율'); missIds.push('rate'); }
+    if(r.needIncome){
+      for(y=1;y<=3;y++){
+        if(isBlank(d.incRaw[y])){ miss.push((y===1?'직전':y+'년 전') + ' 순손익액'); missIds.push('inc'+y); }
+        if(!isBlank(d.shrRaw[y]) && !(num(d.shrRaw[y]) > 0)){ miss.push(y+'년 전 주식수'); missIds.push('shr'+y); }
+      }
+    }
+    if(d.gwmode === 'manual' && !r.gwExcluded && num($('goodwill').value) < 0){ miss.push('영업권(음수 불가)'); missIds.push('goodwill'); }
+    r.missing = miss; r.missingIds = missIds; r.complete = miss.length === 0;
+
+    /* ---- per-year per-share income (개별 연도 음수는 그대로) ---- */
+    var ps = [], loss = [];
+    for(y=1;y<=3;y++){
+      var sh = num(d.shrRaw[y]) > 0 ? num(d.shrRaw[y]) : d.shares;
+      var inc = isBlank(d.incRaw[y]) ? NaN : num(d.incRaw[y]);
+      ps[y] = (sh > 0 && isFinite(inc)) ? T(inc / sh) : NaN;
+      if(isFinite(inc) && inc < 0) loss.push(y);
+    }
+    r.perShare = ps; r.lossYears = loss; r.allLoss = loss.length === 3;
+    r.shareMismatch = [1,2,3].some(function(k){
+      var s = num(d.shrRaw[k]); return s > 0 && d.shares > 0 && s !== d.shares; });
+
+    var wavg = (isFinite(ps[1]) && isFinite(ps[2]) && isFinite(ps[3]))
+      ? T((ps[1]*3 + ps[2]*2 + ps[3]*1)/6) : NaN;
+    r.wavgRaw = wavg;
+    r.wavg = isFinite(wavg) ? Math.max(0, wavg) : NaN;
+    r.wavgFloored = isFinite(wavg) && wavg < 0;
+    r.netIncome = (isFinite(r.wavg) && d.rate > 0) ? T(r.wavg / (d.rate/100)) : NaN;
+
+    /* 3년 계속 결손법인 → 영업권 배제 + 할증 배제 */
+    if(r.allLoss) r.gwExcluded = true;
+
+    /* ---- goodwill ---- */
+    r.equityUsed = isBlank(d.equityRaw) ? (d.assets - d.liabs) : d.equity;
+    var totalWavg = (isFinite(r.wavgRaw) && d.shares > 0) ? r.wavgRaw * d.shares : NaN;
+    r.gwHalf = isFinite(totalWavg) ? T(totalWavg * 0.5) : NaN;
+    r.gwNormal = T(r.equityUsed * 0.10);
+    r.gwExcess = (isFinite(r.gwHalf) && isFinite(r.gwNormal)) ? r.gwHalf - r.gwNormal : NaN;
+    r.gwConverted = isFinite(r.gwExcess) ? Math.max(0, T(r.gwExcess * ANNUITY)) : NaN;
+    r.gwAuto = isFinite(r.gwConverted) ? Math.max(r.gwConverted, Math.max(0, d.ipright)) : NaN;
+
+    if(r.gwExcluded || d.gwmode === 'none') r.goodwill = 0;
+    else if(d.gwmode === 'manual') r.goodwill = Math.max(0, d.goodwill);
+    else r.goodwill = isFinite(r.gwAuto) ? r.gwAuto : NaN;
+
+    /* ---- net asset value ---- */
+    var gwForNav = isFinite(r.goodwill) ? r.goodwill : 0;
+    r.navRaw = d.assets - d.liabs + gwForNav;
+    r.netAsset = d.shares > 0 ? T(Math.max(0, r.navRaw) / d.shares) : NaN;
+
+    /* ---- weighting: 부동산과다보유법인(50% 이상)이면 2:3 ---- */
+    if(d.re === 'under50'){ r.w1 = 3; r.w2 = 2; } else { r.w1 = 2; r.w2 = 3; }
+    r.blend = (isFinite(r.netIncome) && isFinite(r.netAsset))
+      ? T((r.netIncome*r.w1 + r.netAsset*r.w2)/(r.w1 + r.w2)) : NaN;
+
+    r.floorRate = r.navFloor100 ? 1.0 : 0.8;
+    r.floor = isFinite(r.netAsset) ? T(r.netAsset * r.floorRate) : NaN;
+
+    if(r.navAbsolute){ r.base = r.netAsset; r.path = 'absolute'; r.mode = '순자산가치 100%'; }
+    else if(isFinite(r.blend) && isFinite(r.floor)){
+      if(r.blend < r.floor){ r.base = r.floor; r.path = 'floor'; } else { r.base = r.blend; r.path = 'blend'; }
+      r.mode = r.navFloor100
+        ? 'MAX(가중평균 ' + r.w1 + ':' + r.w2 + ', 순자산가치)'
+        : (d.re === 'under50' ? '일반법인 3:2' : '부동산과다보유법인 2:3');
+    } else { r.base = NaN; r.path = 'none'; r.mode = '—'; }
+
+    /* ---- premium: 청산 '확정'만 배제 (§53⑧6호) ---- */
+    r.premiumApplied = d.maxholder && !d.sme && !r.allLoss && !d.premexcl && !d.liqconfirmed;
+    r.final = isFinite(r.base) ? T(r.base * (r.premiumApplied ? 1.2 : 1)) : NaN;
+    r.total = (isFinite(r.final) && d.shares > 0) ? r.final * d.shares : NaN;
+    r.ok = r.complete && isFinite(r.final);
+
+    r.adjPlus = T(d.ciPrice * d.ciQty * 0.10);
+    r.adjMinus = T(d.cdPrice * d.cdQty * 0.10);
+    r.adjNet = r.adjPlus - r.adjMinus;
+    r.hasCapEvent = (d.ciQty > 0 || d.cdQty > 0);
+    return r;
+  }
+
+  function buildFlags(d, r){
+    var f = [];
+
+    var imp = impliedRuleset();
+    if(imp && imp !== d.ruleset){
+      f.push({stop:true, h:'평가기준일과 적용규정이 일치하지 않습니다',
+        b:'평가기준일 ' + $('basedate').value + '이면 ' + (imp==='current' ? '현행' : '종전') + ' 규정이 적용됩니다. 지금은 ' + (d.ruleset==='current' ? '현행' : '종전') + ' 규정으로 계산 중입니다. 개정 전후를 비교하려는 것이 아니라면 적용규정을 되돌리십시오.',
+        r:'기획재정부 재산세제과-955, 2021.11.2.'});
+    }
+    if(!r.complete){
+      f.push({stop:true, h:'입력자료 미완료 — 평가액을 산출하지 않았습니다',
+        b:'다음 항목이 비어 있거나 유효하지 않습니다: ' + r.missing.join(', ') + '. 미입력을 0원으로 간주하면 자료 누락 상태에서도 결과가 나오므로, 값이 실제로 0원이면 0을 직접 입력하십시오.',
+        r:null});
+    }
+    if(d.re !== 'under50'){
+      f.push({info:true, h:'부동산과다보유법인으로 가중치 2:3을 적용했습니다',
+        b:'부동산등 보유비율이 50% 이상이면 소득세법 §94①4다목의 부동산과다보유법인이므로, 80% 이상인 경우에도 먼저 순손익가치 2·순자산가치 3으로 가중평균한 뒤 하한과 비교합니다.',
+        r:'상증령 §54①'});
+    }
+    if(r.navFloor100){
+      f.push({info:true, h:'현행 규정 — 가중평균액과 순자산가치 중 큰 금액',
+        b:'부동산등 또는 주식등 보유비율 80% 이상 법인은 2026.2.27. 개정으로 순자산가치 단독 평가에서 벗어났습니다. 신·구 규정은 신고일이 아니라 평가기준일(상속개시일 또는 증여일)로 구분합니다 — 기획재정부는 동일 부칙 문구를 평가기준일 도래 기준으로 회신했습니다(재산세제과-955, 2021.11.2.).',
+        r:'상증령 §54④ 단서'});
+    }
+    if(d.ruleset === 'legacy' && (d.re === 'over80' || d.stock80)){
+      f.push({info:true, h:'종전 규정 — 순자산가치 100% 단독 평가',
+        b:'평가기준일이 2026.2.26. 이전인 건으로 처리했습니다. 상속개시일 또는 증여일이 2026.2.27. 이후라면 현행 규정을 선택해야 합니다.',
+        r:'상증령 §54④'});
+    }
+    if(r.hasCapEvent){
+      f.push({h:'유상증자 또는 유상감자 조정이 필요합니다',
+        b:'조정액을 해당 사업연도와 그 이전 사업연도의 순손익액에 반영했는지 확인하십시오. 각 사업연도말 발행주식총수도 환산해야 하며, 환산 후에는 평가기준일 현재 발행주식총수와 일치하게 됩니다.',
+        r:'상증령 §56⑤, 상증칙 §17의3⑤⑥'});
+    }
+    if(r.shareMismatch && !r.hasCapEvent){
+      f.push({h:'사업연도별 발행주식수가 평가기준일 현재와 다릅니다',
+        b:'증자·감자·주식배당이 있었다면 각 사업연도말 주식수를 환산해야 합니다. 환산이 끝나면 세 개 연도 모두 평가기준일 현재 주식수와 같아집니다.',
+        r:'상증칙 §17의3⑤'});
+    }
+    if(r.wavgFloored){
+      f.push({h:'가중평균 순손익액이 음수여서 0으로 처리했습니다',
+        b:'개별 사업연도의 1주당 순손익액이 음수면 그대로 반영하되, 가중평균 결과가 0 이하이면 0으로 합니다.',
+        r:'상증령 §56①④'});
+    }
+    if(r.lossYears.length > 0 && !r.allLoss){
+      f.push({h:'결손 사업연도가 ' + r.lossYears.length + '개 포함되어 있습니다',
+        b:'일시적·우발적 사건으로 순손익액이 왜곡된 경우라면 추정이익 적용 대상인지 확인하십시오. 자산수증이익·채무면제이익·보험차익·재해손실의 3년 가중평균이 법인세차감전손익에서 이를 뺀 금액의 50%를 초과하는 경우 등이 해당합니다.',
+        r:'상증령 §56②, 상증칙 §17의3①'});
+    }
+    if(r.allLoss){
+      f.push({h:'3개 연도 모두 결손입니다',
+        b:'직전 3년 이내 사업연도부터 계속 결손인 법인은 할증평가 대상에서 제외되고, 영업권도 순자산가액에 합산하지 않습니다.',
+        r:'법 §63③, 상증령 §55③3호'});
+    }
+    if(r.gwExcluded){
+      var why = d.liquidating ? '청산·사업계속 곤란'
+              : (d.re === 'over80' ? '부동산등 80% 이상'
+              : (d.newco ? '사업개시 전·3년 미만·휴폐업' : '3년 계속 결손법인'));
+      f.push({h:'영업권을 순자산가액에 합산하지 않았습니다 (' + why + ')',
+        b:'사업개시 후 3년 미만이더라도 무체재산권 현물출자 또는 조특령 §29②의 사업 양수도로 법인전환하고 개인사업자 기간을 합해 3년 이상이면 영업권을 합산합니다. 주식등 80% 이상은 영업권 배제 사유가 아닙니다.',
+        r:'상증령 §55③'});
+    } else if(d.gwmode === 'auto' && isFinite(r.gwAuto)){
+      f.push({h:'영업권을 자동계산했습니다 — 근거 검토가 필요합니다',
+        b:'자기자본은 순자산가액계산서상 자산총계에서 부채총계를 뺀 세무상 자기자본을 씁니다. 매입한 무체재산권으로서 성질상 영업권에 포함되는 것은 별도 평가하지 않되, 그 평가액이 환산액보다 크면 그 금액을 영업권으로 합니다.',
+        r:'상증령 §59②'});
+    } else if(d.gwmode === 'none'){
+      f.push({h:'영업권을 합산하지 않도록 선택했습니다',
+        b:'장부에 없는 자체창출영업권도 원칙적으로 순자산가액에 가산합니다. 초과이익이 발생하는 법인이라면 영업권을 뺀 순자산가치는 과소계상입니다.',
+        r:'상증령 §55③, §59②'});
+    }
+    if(r.path === 'floor'){
+      f.push({h:'가중평균액이 하한에 미달하여 순자산가치 ' + (r.floorRate*100) + '%가 채택되었습니다',
+        b:'결과값이 수익력이 아니라 자산가치에서 나온 상태입니다. 상증법상 평가액이 장부가액보다 작으면 정당한 사유가 없는 한 장부가액으로 합니다. 일시 보유 후 처분할 자기주식이 있으면 하한 산식이 별도로 적용됩니다.',
+        r:'상증령 §54① 단서, §55①'});
+    }
+    if(r.navAbsolute){
+      f.push({h:'순자산가치 100%로만 평가하는 경로입니다',
+        b:'해당 사유의 사실관계를 조서에 남기십시오. 휴업 여부는 사업실적이 아니라 실제로 사업을 운영하고 있는지로 판단합니다.',
+        r:'상증령 §54④'});
+    }
+    if(d.liquidating && !d.liqconfirmed && d.maxholder){
+      f.push({h:'청산절차 진행 중인 것만으로는 할증이 배제되지 않습니다',
+        b:'할증배제 사유는 신고기한 이내에 청산이 "확정"된 경우입니다. 확정되었다면 해당 항목을 별도로 체크하십시오. 현재는 할증을 적용한 상태입니다.',
+        r:'상증령 §53⑧6호'});
+    }
+    if(d.maxholder && !r.premiumApplied){
+      var ex = d.sme ? '중소·중견기업' : (r.allLoss ? '3년 계속 결손법인' : (d.liqconfirmed ? '청산 확정' : '기타 배제사유'));
+      f.push({h:'최대주주 지분이지만 할증을 적용하지 않았습니다 (' + ex + ')',
+        b:'할증배제 중소기업은 중소기업기본법 §2 기준이며 조특령 §2 기준이 아닙니다. 중견기업은 직전 3개 사업연도 평균매출액 5천억원 미만이어야 합니다.',
+        r:'상증령 §53⑥⑦⑧'});
+    }
+    if(d.maxholder){
+      f.push({h:'최대주주 지분율 산정 방식을 확인하십시오',
+        b:'평가기준일 현재 보유주식에 소급 1년 이내에 양도·증여한 주식을 합산해 판정합니다. 의결권이 제한되는 자기주식은 발행주식총수와 최대주주 보유주식수 양쪽에서 제외합니다.',
+        r:'상증령 §53⑤'});
+    }
+    if(r.complete){
+      f.push({h:'평가기준일 현재 가결산 재무제표가 있습니까',
+        b:'평가기준일이 사업연도 종료일이 아니면 가결산이 필요하고 구체적 증빙을 갖추어야 합니다. 유보액 가산, 선급비용·개발비·이연법인세차 제외, 법인세·배당·상여·퇴직급여추계액 부채 가산 여부도 함께 점검하십시오.',
+        r:'상증령 §55①, 상증칙 §17의2'});
+      f.push({info:true, h:'평가심의위원회 심의 신청 평가액 허용범위',
+        b:'유사상장법인비교평가·현금흐름할인·배당할인 등으로 평가한 가액이 보충적평가액의 70~130% 범위 안일 때 한하여 심의를 신청할 수 있습니다. 범위 안에 든다고 곧바로 신청이 가능한 것은 아니며, 사업개시 후 3년 이내이거나 부동산 80% 이상인 법인 등은 비교평가 대상에서 제외됩니다.',
+        r:'상증령 §54⑥'});
+    }
+    return f;
+  }
+
+  function setStep(id, valId, noteId, val, note, state){
+    var s = $(id); s.classList.remove('live','dropped');
+    if(state) s.classList.add(state);
+    $(valId).textContent = val;
+    if(note !== null) $(noteId).textContent = note;
+  }
+
+  function render(d, r){
+    /* missing highlights */
+    document.querySelectorAll('.missing').forEach(function(el){ el.classList.remove('missing'); });
+    r.missingIds.forEach(function(id){
+      var el = null;
+      if(id.indexOf('inc')===0) el = document.querySelector('.inc[data-y="'+id.slice(3)+'"]');
+      else if(id.indexOf('shr')===0) el = document.querySelector('.shr[data-y="'+id.slice(3)+'"]');
+      else el = $(id);
+      if(el) el.classList.add('missing');
+    });
+
+    $('gw-auto-box').style.display = (d.gwmode === 'auto' && !r.gwExcluded) ? '' : 'none';
+    $('gw-manual-field').style.display = (d.gwmode === 'manual' && !r.gwExcluded) ? '' : 'none';
+    $('gw-a').textContent = won(r.gwHalf);
+    $('gw-b').textContent = won(r.gwNormal);
+    $('gw-c').textContent = won(r.gwExcess);
+    $('gw-d').textContent = won(r.gwConverted);
+    $('gw-e').textContent = won(r.gwAuto);
+
+    for(var y=1;y<=3;y++){
+      $('ps'+y).textContent = isFinite(r.perShare[y]) ? '1주당 ' + won(r.perShare[y]) : '';
+    }
+
+    $('adj-plus').textContent = r.adjPlus ? won(r.adjPlus) : '—';
+    $('adj-minus').textContent = r.adjMinus ? won(r.adjMinus) : '—';
+    $('adj-net').textContent = (r.adjPlus || r.adjMinus) ? won(r.adjNet) : '—';
+
+    $('mode-label').textContent = r.mode || '—';
+    $('t-ratio').textContent = r.w1 + ' : ' + r.w2;
+
+    setStep('s-income','v-income','n-income',
+      isFinite(r.netIncome) ? won(r.netIncome) : '—',
+      isFinite(r.wavg) ? '가중평균 ' + won(r.wavg) + ' ÷ ' + d.rate + '%' : '3개년 순손익액과 주식수를 입력하세요',
+      r.navAbsolute ? 'dropped' : (isFinite(r.netIncome) ? 'live' : null));
+
+    setStep('s-gw','v-gw','n-gw',
+      r.gwExcluded ? '합산 제외' : (isFinite(r.goodwill) ? won(r.goodwill) : '—'),
+      r.gwExcluded ? '상증령 §55③ 해당 — 순자산가액에 가산하지 않음'
+        : (d.gwmode==='auto' ? 'MAX(환산액, 매입 무체재산권)' : (d.gwmode==='manual' ? '직접 입력' : '합산하지 않음')),
+      r.gwExcluded ? 'dropped' : (r.goodwill > 0 ? 'live' : null));
+
+    setStep('s-asset','v-asset','n-asset',
+      isFinite(r.netAsset) ? won(r.netAsset) : '—',
+      isFinite(r.netAsset) ? '순자산가액 ' + won(Math.max(0,r.navRaw)) + ' ÷ ' + comma(d.shares) + '주'
+        : '자산·부채·주식수를 입력하세요',
+      isFinite(r.netAsset) ? 'live' : null);
+
+    var bs = r.navAbsolute ? 'dropped' : (r.path==='floor' ? 'dropped' : (r.path==='blend' ? 'live' : null));
+    setStep('s-blend','v-blend','n-blend',
+      isFinite(r.blend) ? won(r.blend) : '—',
+      r.navAbsolute ? '순자산가치 100%만 적용 — 미사용'
+        : (r.path==='floor' ? '하한에 미달하여 채택하지 않음' : '순손익가치 · 순자산가치 가중평균'),
+      bs);
+
+    $('l-floor').textContent = r.navFloor100 ? '순자산가치 100% 하한' : '순자산가치 80% 하한';
+    setStep('s-floor','v-floor','n-floor',
+      isFinite(r.floor) ? won(r.floor) : '—',
+      r.navAbsolute ? '순자산가치 100%만 적용 — 미사용'
+        : (r.path==='floor' ? '가중평균액이 하한 미달 → 하한 채택' : '가중평균액이 하한 이상 — 미적용'),
+      r.navAbsolute ? 'dropped' : (r.path==='floor' ? 'live' : null));
+
+    setStep('s-premium','v-premium','n-premium',
+      (r.premiumApplied && isFinite(r.base)) ? '+ ' + won(T(r.base * 0.2)) : '해당 없음',
+      r.premiumApplied ? '최대주주등 보유주식 20% 가산'
+        : (d.maxholder ? '할증배제 사유 해당' : '최대주주등 해당 없음'),
+      r.premiumApplied ? 'live' : 'dropped');
+
+    var box = $('finalbox');
+    if(!r.complete){
+      box.classList.add('blocked');
+      $('v-fl').textContent = '입력자료 미완료';
+      $('v-final').textContent = '산출 불가';
+      $('v-final').classList.add('small');
+      $('v-total').textContent = '미입력: ' + r.missing.join(', ');
+      $('v-band').textContent = '값이 실제로 0원이면 0을 직접 입력하십시오.';
+    } else {
+      box.classList.remove('blocked');
+      $('v-fl').textContent = '1주당 평가액';
+      $('v-final').classList.remove('small');
+      $('v-final').textContent = won(r.final);
+      $('v-total').textContent = '총 평가액 ' + won(r.total) + ' · ' + comma(d.shares) + '주';
+      $('v-band').textContent = '심의 신청 평가액 허용범위 ' + won(T(r.final*0.7)) + ' ~ ' + won(T(r.final*1.3)) + ' (70~130%)';
+    }
+    $('btn-copy').disabled = !r.complete;
+
+    var flags = buildFlags(d, r), list = $('flaglist'); list.innerHTML = ''; var warn = 0;
+    flags.forEach(function(x){
+      if(!x.info) warn++;
+      var el = document.createElement('div');
+      el.className = 'flag' + (x.stop ? ' stop' : (x.info ? ' info' : ''));
+      var h = document.createElement('div'); h.className='fh'; h.textContent = x.h;
+      var b = document.createElement('div'); b.className='fb'; b.textContent = x.b;
+      el.appendChild(h); el.appendChild(b);
+      if(x.r){ var rr = document.createElement('div'); rr.className='fr'; rr.textContent = x.r; el.appendChild(rr); }
+      list.appendChild(el);
+    });
+    $('flagcount').textContent = warn;
+
+    [['stock80','tg-stk-w'],['liquidating','tg-liq-w'],['newco','tg-new-w'],['limited','tg-lim-w'],
+     ['converted','tg-cvt-w'],['maxholder','tg-max-w'],['sme','tg-sme-w'],['liqconfirmed','tg-liqc-w'],
+     ['premexcl','tg-exc-w']].forEach(function(p){ $(p[1]).classList.toggle('on', $(p[0]).checked); });
+  }
+
+  var lastState = null;
+  function compute(){
+    var d = readInputs(), r = calc(d);
+    lastState = {d:d, r:r};
+    render(d, r); save();
+  }
+
+  var KEY = 'bjs_valuation_v3';
+  function save(){
+    if(!$('allowsave').checked){ try{ localStorage.removeItem(KEY); }catch(e){} return; }
+    try{
+      var snap = {};
+      document.querySelectorAll('input[type=text],input[type=date]').forEach(function(el){ if(el.id) snap['#'+el.id] = el.value; });
+      document.querySelectorAll('.inc,.shr').forEach(function(el){ snap[(el.classList.contains('inc')?'inc':'shr')+el.dataset.y] = el.value; });
+      snap.re = $('realestate').value; snap.gwmode = $('gwmode').value; snap.ruleset = $('ruleset').value;
+      document.querySelectorAll('input[type=checkbox]').forEach(function(el){ snap['c_'+el.id] = el.checked; });
+      localStorage.setItem(KEY, JSON.stringify(snap));
+    }catch(e){}
+  }
+  function restore(){
+    try{
+      var raw = localStorage.getItem(KEY); if(!raw) return;
+      var snap = JSON.parse(raw);
+      Object.keys(snap).forEach(function(k){
+        if(k.charAt(0)==='#'){ var el = $(k.slice(1)); if(el) el.value = snap[k]; }
+        else if(k.indexOf('c_')===0){ var c = $(k.slice(2)); if(c) c.checked = !!snap[k]; }
+      });
+      document.querySelectorAll('.inc,.shr').forEach(function(el){
+        var k = (el.classList.contains('inc')?'inc':'shr')+el.dataset.y;
+        if(snap[k] !== undefined) el.value = snap[k];
+      });
+      if(snap.re) $('realestate').value = snap.re;
+      if(snap.gwmode) $('gwmode').value = snap.gwmode;
+      if(snap.ruleset) $('ruleset').value = snap.ruleset;
+    }catch(e){}
+  }
+
+  function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2200); }
+
+  /* 로컬(KST) 기준 오늘 — toISOString은 UTC라 오전 9시 이전에 전날이 된다 */
+  function todayLocal(){
+    var n = new Date();
+    return new Date(n.getTime() - n.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  var CUTOFF = '2026-02-27';
+  function impliedRuleset(){
+    var d = $('basedate').value;
+    return d ? (d >= CUTOFF ? 'current' : 'legacy') : null;
+  }
+  function syncRuleset(){
+    var imp = impliedRuleset();
+    if(imp) $('ruleset').value = imp;
+  }
+
+  $('btn-copy').addEventListener('click', function(){
+    if(!lastState || !lastState.r.complete){ toast('필수 입력값이 비어 있습니다'); return; }
+    var d = lastState.d, r = lastState.r, L = [];
+    L.push('비상장주식 보충적평가액 (상증법 §63①1나, 상증령 §54)');
+    L.push('평가기준일: ' + ($('basedate').value || '미입력'));
+    var impC = impliedRuleset();
+    L.push('적용규정: ' + (d.ruleset==='current' ? '현행 (평가기준일 26.2.27. 이후)' : '종전 (평가기준일 26.2.26. 이전)')
+      + ((impC && impC !== d.ruleset) ? '  ※ 평가기준일과 불일치 — 비교 목적 계산' : ''));
+    L.push('평가방법: ' + r.mode);
+    L.push('※ 각 단계 원 단위 미만 절사');
+    L.push('');
+    L.push('1주당 순손익가치      ' + (isFinite(r.netIncome)?won(r.netIncome):'—'));
+    L.push('영업권 평가액         ' + (r.gwExcluded ? '합산 제외' : won(r.goodwill)));
+    L.push('1주당 순자산가치      ' + (isFinite(r.netAsset)?won(r.netAsset):'—'));
+    L.push('가중평균 (' + r.w1 + ':' + r.w2 + ')        ' + (isFinite(r.blend)?won(r.blend):'—'));
+    L.push('순자산가치 ' + (r.floorRate*100) + '% 하한  ' + (isFinite(r.floor)?won(r.floor):'—'));
+    L.push('채택 경로             ' + (r.path==='absolute'?'순자산가치 100%':(r.path==='floor'?'하한 채택':'가중평균')));
+    L.push('최대주주 할증         ' + (r.premiumApplied?'20% 적용':'해당 없음'));
+    L.push('');
+    L.push('1주당 평가액          ' + won(r.final));
+    L.push('총 평가액             ' + won(r.total) + ' (' + comma(d.shares) + '주)');
+    L.push('심의신청 허용범위      ' + won(T(r.final*0.7)) + ' ~ ' + won(T(r.final*1.3)));
+    L.push('');
+    L.push('[검토 필요 항목]');
+    buildFlags(d, r).forEach(function(x,i){ L.push((i+1) + '. ' + x.h + (x.r ? '  (' + x.r + ')' : '')); });
+    var txt = L.join('\n');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast('복사했습니다'); }, function(){ fallbackCopy(txt); });
+    } else fallbackCopy(txt);
+  });
+  function fallbackCopy(txt){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('복사했습니다'); }catch(e){ toast('복사에 실패했습니다'); }
+    document.body.removeChild(ta);
+  }
+
+  $('btn-print').addEventListener('click', function(){ window.print(); });
+  $('btn-reset').addEventListener('click', function(){
+    document.querySelectorAll('input[type=text]').forEach(function(el){ el.value=''; });
+    $('rate').value = 10;
+    document.querySelectorAll('input[type=checkbox]').forEach(function(el){ if(el.id!=='allowsave') el.checked=false; });
+    $('realestate').value='under50'; $('gwmode').value='auto';
+    $('basedate').value = todayLocal(); syncRuleset();
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    compute(); toast('초기화했습니다');
+  });
+
+  document.querySelectorAll('input[type=text]').forEach(function(el){
+    if(el.id === 'rate') el.addEventListener('input', compute); else attachFormat(el);
+  });
+  $('basedate').addEventListener('change', function(){ syncRuleset(); compute(); });
+  document.querySelectorAll('input[type=checkbox],select').forEach(function(el){
+    el.addEventListener('change', compute);
+  });
+  $('allowsave').addEventListener('change', function(){
+    if(!$('allowsave').checked){ try{ localStorage.removeItem(KEY); }catch(e){} toast('저장을 끄고 저장된 값을 삭제했습니다'); }
+  });
+
+  try{ if(localStorage.getItem(KEY)){ $('allowsave').checked = true; restore(); } }catch(e){}
+  if(!$('basedate').value) $('basedate').value = todayLocal();
+  syncRuleset();
+  compute();
+})();
+</script>
+</body>
+</html>
